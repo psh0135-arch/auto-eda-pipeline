@@ -1,10 +1,16 @@
 import React, { useCallback } from "react";
-import { useDropzone } from "react-dropzone";
+import { useDropzone, FileRejection } from "react-dropzone";
 import clsx from "clsx";
 
-export default function UploadZone({ onFile, loading }) {
+interface Props {
+  onFile: (file: File) => void;
+  loading: boolean;
+}
+
+export default function UploadZone({ onFile, loading }: Props) {
   const onDrop = useCallback(
-    (accepted) => {
+    (accepted: File[], rejected: FileRejection[]) => {
+      if (rejected.length > 0) return;
       if (accepted.length > 0) onFile(accepted[0]);
     },
     [onFile]
@@ -32,18 +38,9 @@ export default function UploadZone({ onFile, loading }) {
       <input {...getInputProps()} />
 
       <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-600/20">
-        <svg
-          className="h-10 w-10 text-indigo-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.5}
-            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-          />
+        <svg className="h-10 w-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
         </svg>
       </div>
 
@@ -51,9 +48,7 @@ export default function UploadZone({ onFile, loading }) {
         <p className="text-lg font-semibold text-slate-200">
           {isDragActive ? "파일을 놓으세요" : "CSV 파일을 드래그하거나 클릭하여 업로드"}
         </p>
-        <p className="mt-1 text-sm text-slate-500">
-          최대 50MB · UTF-8, CP949 인코딩 자동 감지
-        </p>
+        <p className="mt-1 text-sm text-slate-500">최대 50MB · UTF-8, CP949 인코딩 자동 감지</p>
       </div>
 
       {loading && (

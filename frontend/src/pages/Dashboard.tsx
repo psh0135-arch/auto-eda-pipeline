@@ -1,16 +1,17 @@
 import React, { useState } from "react";
-import UploadZone from "../components/UploadZone.jsx";
-import SummaryCard from "../components/SummaryCard.jsx";
-import ChartGrid from "../components/ChartGrid.jsx";
-import InsightPanel from "../components/InsightPanel.jsx";
-import { processCSV } from "../services/csvProcessor.js";
+import UploadZone from "../components/UploadZone";
+import SummaryCard from "../components/SummaryCard";
+import ChartGrid from "../components/ChartGrid";
+import InsightPanel from "../components/InsightPanel";
+import { processCSV } from "../services/csvProcessor";
+import type { AnalysisResult, AnalysisState, FileInfo } from "../types";
 
 export default function Dashboard() {
-  const [state, setState] = useState("idle");
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+  const [state, setState] = useState<AnalysisState>("idle");
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [error, setError] = useState<string>("");
 
-  async function handleFile(file) {
+  async function handleFile(file: File): Promise<void> {
     setState("loading");
     setError("");
     try {
@@ -18,12 +19,12 @@ export default function Dashboard() {
       setResult(data);
       setState("done");
     } catch (e) {
-      setError(e.message || "알 수 없는 오류");
+      setError(e instanceof Error ? e.message : "알 수 없는 오류");
       setState("error");
     }
   }
 
-  function reset() {
+  function reset(): void {
     setState("idle");
     setResult(null);
     setError("");
@@ -46,7 +47,8 @@ export default function Dashboard() {
             </div>
           </div>
           {state === "done" && (
-            <button onClick={reset} className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors">
+            <button onClick={reset}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors">
               새 파일 분석
             </button>
           )}
@@ -68,12 +70,7 @@ export default function Dashboard() {
             )}
             <UploadZone onFile={handleFile} loading={false} />
             <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              {[
-                { icon: "📊", text: "데이터 개요 자동 분석" },
-                { icon: "🔍", text: "EDA 엔진 자동 실행" },
-                { icon: "📈", text: "시각화 6종 자동 생성" },
-                { icon: "💡", text: "패턴·위험·기회 인사이트" },
-              ].map((f) => (
+              {FEATURES.map((f) => (
                 <div key={f.text} className="rounded-xl bg-slate-900 border border-slate-800 p-3">
                   <p className="text-2xl mb-1">{f.icon}</p>
                   <p className="text-xs text-slate-400">{f.text}</p>
@@ -106,7 +103,16 @@ export default function Dashboard() {
   );
 }
 
-function FileInfoBanner({ fileInfo: f }) {
+// ─── 상수 ─────────────────────────────────────────────────────
+const FEATURES: { icon: string; text: string }[] = [
+  { icon: "📊", text: "데이터 개요 자동 분석" },
+  { icon: "🔍", text: "EDA 엔진 자동 실행" },
+  { icon: "📈", text: "시각화 6종 자동 생성" },
+  { icon: "💡", text: "패턴·위험·기회 인사이트" },
+];
+
+// ─── 서브 컴포넌트 ────────────────────────────────────────────
+function FileInfoBanner({ fileInfo: f }: { fileInfo: FileInfo }) {
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl bg-indigo-950/40 border border-indigo-800/40 px-5 py-3">
       <div className="flex items-center gap-2">
@@ -119,7 +125,9 @@ function FileInfoBanner({ fileInfo: f }) {
         <span>{f.numeric_cols.length} 수치형</span>
         <span>{f.categorical_cols.length} 범주형</span>
         <span>{f.memory_mb} MB</span>
-        {f.duplicate_rows > 0 && <span className="text-amber-400">{f.duplicate_rows} 중복행</span>}
+        {f.duplicate_rows > 0 && (
+          <span className="text-amber-400">{f.duplicate_rows} 중복행</span>
+        )}
       </div>
     </div>
   );
