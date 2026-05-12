@@ -10,4 +10,7 @@ export default defineConfig({
       "/health": { target: "http://localhost:8000", changeOrigin: true },
     },
   },
+  preview: {
+    port: 4174,
+  },
 });
